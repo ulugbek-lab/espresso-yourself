@@ -36,15 +36,13 @@ class ProductService {
         ? { [inquiry.order]: 1 } // we need key. so []is used, its actually {productPrice}
         : { [inquiry.order]: -1 };
 
-    const result = await this.productModel
-      .aggregate([
-        //Pipeline needs for grouping and later adding lookup
-        { $match: match },
-        { $sort: sort },
-        { $skip: (inquiry.page * 1 - 1) * inquiry.limit },
-        { $limit: inquiry.limit * 1 },
-      ])
-      .exec();
+    const result = await this.productModel.aggregate([
+      //Pipeline needs for grouping and later adding lookup
+      { $match: match },
+      { $sort: sort },
+      { $skip: (inquiry.page * 1 - 1) * inquiry.limit },
+      { $limit: inquiry.limit * 1 },
+    ]);
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
     return result;
   }

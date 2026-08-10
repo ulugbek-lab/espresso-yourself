@@ -1,7 +1,7 @@
 {
-  "name": "burak",
+  "name": "techhub",
   "version": "1.0.0",
-  "description": "This is burak project",
+  "description": "This is techhub project",
   "main": "src/server.ts",
   "scripts": {
     "start": "ts-node src/server.ts",
