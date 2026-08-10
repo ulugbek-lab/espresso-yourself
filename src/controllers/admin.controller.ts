@@ -7,10 +7,10 @@ import Errors, { HttpCode, Message } from "../libs/Errors";
 
 const memberService = new MemberService();
 
-const restaurantController: T = {};
+const adminController: T = {};
 
 //goHome
-restaurantController.goHome = (req: Request, res: Response) => {
+adminController.goHome = (req: Request, res: Response) => {
   try {
     res.render("home");
     // send, json , redirect , end , render
@@ -21,7 +21,7 @@ restaurantController.goHome = (req: Request, res: Response) => {
 };
 
 //getSignup
-restaurantController.getSignup = (req: Request, res: Response) => {
+adminController.getSignup = (req: Request, res: Response) => {
   try {
     res.render("Signup");
   } catch (err) {
@@ -31,7 +31,7 @@ restaurantController.getSignup = (req: Request, res: Response) => {
 };
 
 //getLogin
-restaurantController.getLogin = (req: Request, res: Response) => {
+adminController.getLogin = (req: Request, res: Response) => {
   try {
     res.render("login");
   } catch (err) {
@@ -41,10 +41,7 @@ restaurantController.getLogin = (req: Request, res: Response) => {
 };
 
 //processSignup
-restaurantController.processSignup = async (
-  req: AdminRequest,
-  res: Response,
-) => {
+adminController.processSignup = async (req: AdminRequest, res: Response) => {
   try {
     console.log("process Signup");
     const file = req.file;
@@ -54,7 +51,7 @@ restaurantController.processSignup = async (
     const newMember: MemberInput = req.body;
 
     newMember.memberImage = file?.path;
-    newMember.memberType = MemberType.RESTAURANT;
+    newMember.memberType = MemberType.ADMIN;
     const result = await memberService.processSignup(newMember);
     //TODO SESSIONS
 
@@ -72,10 +69,7 @@ restaurantController.processSignup = async (
   }
 };
 //processLogin
-restaurantController.processLogin = async (
-  req: AdminRequest,
-  res: Response,
-) => {
+adminController.processLogin = async (req: AdminRequest, res: Response) => {
   try {
     console.log("process login");
     console.log(req.body);
@@ -98,7 +92,7 @@ restaurantController.processLogin = async (
   }
 };
 //logout
-restaurantController.logout = async (req: AdminRequest, res: Response) => {
+adminController.logout = async (req: AdminRequest, res: Response) => {
   try {
     console.log("logout");
     req.session.destroy(function () {
@@ -110,7 +104,7 @@ restaurantController.logout = async (req: AdminRequest, res: Response) => {
   }
 };
 //getUsers
-restaurantController.getUsers = async (req: Request, res: Response) => {
+adminController.getUsers = async (req: Request, res: Response) => {
   try {
     console.log("getUsers");
     const result = await memberService.getUsers();
@@ -121,7 +115,7 @@ restaurantController.getUsers = async (req: Request, res: Response) => {
   }
 };
 //updateChosenUser
-restaurantController.updateChosenUser = async (req: Request, res: Response) => {
+adminController.updateChosenUser = async (req: Request, res: Response) => {
   try {
     console.log("updateChosenUser");
     const result = await memberService.updateChosenUser(req.body);
@@ -134,7 +128,7 @@ restaurantController.updateChosenUser = async (req: Request, res: Response) => {
 };
 
 //checkAuth
-// restaurantController.checkAuth = async (req: AdminRequest, res: Response) => {
+// adminController.checkAuth = async (req: AdminRequest, res: Response) => {
 //   try {
 //     console.log("checkAuth login");
 //     if (req.session?.member)
@@ -147,12 +141,12 @@ restaurantController.updateChosenUser = async (req: Request, res: Response) => {
 // };
 
 //verifyRestaurant
-restaurantController.verifyRestaurant = (
+adminController.verifyRestaurant = (
   req: AdminRequest,
   res: Response,
   next: NextFunction,
 ) => {
-  if (req.session?.member?.memberType === MemberType.RESTAURANT) {
+  if (req.session?.member?.memberType === MemberType.ADMIN) {
     req.member = req.session.member;
     next();
   } else {
@@ -163,4 +157,4 @@ restaurantController.verifyRestaurant = (
   }
 };
 
-export default restaurantController;
+export default adminController;

@@ -20,9 +20,9 @@ class MemberService {
 
   /**SPA */
 
-  public async getRestaurant(): Promise<Member> {
+  public async getAdmin(): Promise<Member> {
     const result = await this.memberModel
-      .findOne({ memberType: MemberType.RESTAURANT })
+      .findOne({ memberType: MemberType.ADMIN })
       .lean()
       .exec();
 
@@ -132,7 +132,7 @@ class MemberService {
   //proccessSignup----
   public async processSignup(input: MemberInput): Promise<Member> {
     const exist = await this.memberModel
-      .findOne({ memberType: MemberType.RESTAURANT })
+      .findOne({ memberType: MemberType.ADMIN })
       .exec();
 
     if (exist) throw new Errors(HttpCode.BAD_REQUEST, Message.ALREADY_EXIST);

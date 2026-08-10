@@ -1,56 +1,56 @@
 import express from "express";
 import productController from "./controllers/product.controller";
 const routerAdmin = express.Router();
-import restaurantController from "./controllers/restaurant.controller";
+import adminController from "./controllers/admin.controller";
 import makeUploader from "./libs/utils/uploader";
 
 /** Restaurant  */ // ADMIN
 
-routerAdmin.get("/", restaurantController.goHome);
+routerAdmin.get("/", adminController.goHome);
 
 routerAdmin
-  .get("/login", restaurantController.getLogin)
-  .post("/login", restaurantController.processLogin);
+  .get("/login", adminController.getLogin)
+  .post("/login", adminController.processLogin);
 
 routerAdmin
-  .get("/signup", restaurantController.getSignup)
+  .get("/signup", adminController.getSignup)
   .post(
     "/signup",
     makeUploader("members").single("memberImage"),
-    restaurantController.processSignup,
+    adminController.processSignup,
   );
 
-routerAdmin.get("/logout", restaurantController.logout);
-// routerAdmin.get("/check-me", restaurantController.checkAuth);
+routerAdmin.get("/logout", adminController.logout);
+// routerAdmin.get("/check-me", adminController.checkAuth);
 
 /** Product*/
 routerAdmin.get(
   "/product/all",
-  restaurantController.verifyRestaurant,
+  adminController.verifyRestaurant,
   productController.getAllProducts,
 );
 routerAdmin.post(
   "/product/create",
-  restaurantController.verifyRestaurant,
+  adminController.verifyRestaurant,
   makeUploader("products").array("productImages"),
   productController.createNewProduct,
 );
 routerAdmin.post(
   "/product/:id",
-  restaurantController.verifyRestaurant,
+  adminController.verifyRestaurant,
   productController.updateChosenProduct,
 );
 
 /** User */
 routerAdmin.get(
   "/user/all",
-  restaurantController.verifyRestaurant,
-  restaurantController.getUsers,
+  adminController.verifyRestaurant,
+  adminController.getUsers,
 );
 routerAdmin.post(
   "/user/edit",
-  restaurantController.verifyRestaurant,
-  restaurantController.updateChosenUser,
+  adminController.verifyRestaurant,
+  adminController.updateChosenUser,
 );
 
 export default routerAdmin;
