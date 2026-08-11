@@ -11,6 +11,7 @@ import {
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import AuthService from "../models/Auth.service";
 import { AUTH_TIMER } from "../libs/config";
+import { uploader } from "../libs/utils/uploadToCloudinary";
 
 const memberService = new MemberService();
 const authService = new AuthService();

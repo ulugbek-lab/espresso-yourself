@@ -12,7 +12,10 @@
   "author": "MIT",
   "license": "ISC",
   "dependencies": {
+    "@upstash/ratelimit": "^2.0.8",
+    "@upstash/redis": "^1.38.2",
     "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.10.0",
     "connect-mongodb-session": "^3.1.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

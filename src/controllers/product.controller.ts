@@ -5,6 +5,7 @@ import ProductService from "../models/Product.service";
 import { AdminRequest, ExtendedRequest } from "../libs/types/member";
 import { ProductInput, ProductInquiry } from "../libs/types/product";
 import { ProductCollection } from "../libs/enums/product.enums";
+import { uploader } from "../libs/utils/uploadToCloudinary";
 
 const productService = new ProductService();
 
@@ -76,11 +77,19 @@ productController.createNewProduct = async (
     if (!req.files?.length)
       throw new Errors(HttpCode.INTERNAL_SERVER_ERROR, Message.CREATE_FAILED);
 
-    // assign files(images).path to productImages
+    // req.files contains the images uploaded by Multer
+    const files = req.files as Express.Multer.File[];
+
+    // Upload all images to Cloudinary
+    const uploadedImages = await Promise.all(
+      files.map((file) => uploader(file, "espresso-yourself/products")),
+    );
+    // Get Cloudinary URLs
+    const imageUrls = uploadedImages.map((image: any) => image.secure_url);
     const data: ProductInput = req.body;
-    data.productImages = req.files?.map((ele) => {
-      return ele.path;
-    });
+
+    // Save Cloudinary URLs instead of local file paths
+    data.productImages = imageUrls;
 
     await productService.createNewProduct(data);
 

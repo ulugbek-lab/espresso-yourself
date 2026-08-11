@@ -18,10 +18,22 @@ export enum ProductStatus {
   PROCESS = "PROCESS",
   DELETE = "DELETE",
 }
+
 export enum ProductCollection {
-  DISH = "DISH",
-  SALAD = "SALAD",
+  COFFEE = "COFFEE",
+  DECAF_COFFEE = "DECAF_COFFEE",
+  COLD_BREW = "COLD_BREW",
+  SMOOTHIE = "SMOOTHIE",
+  JUICE = "JUICE",
+  ADE = "ADE",
+  TEA_TEA_BEVERAGE = "TEA_TEA_BEVERAGE",
+  FRAPPE = "FRAPPE",
+  MILKSHAKE = "MILKSHAKE",
   DESSERT = "DESSERT",
-  DRINK = "DRINK",
-  OTHER = "OTHER",
 }
+
+// DISH = "DISH",
+// SALAD = "SALAD",
+// DESSERT = "DESSERT",
+// DRINK = "DRINK",
+// OTHER = "OTHER",

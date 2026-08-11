@@ -4,7 +4,7 @@ const routerAdmin = express.Router();
 import adminController from "./controllers/admin.controller";
 import makeUploader from "./libs/utils/uploader";
 
-/** Restaurant  */ // ADMIN
+// ADMIN
 
 routerAdmin.get("/", adminController.goHome);
 
@@ -26,30 +26,30 @@ routerAdmin.get("/logout", adminController.logout);
 /** Product*/
 routerAdmin.get(
   "/product/all",
-  adminController.verifyRestaurant,
+  adminController.verifyAdmin,
   productController.getAllProducts,
 );
 routerAdmin.post(
   "/product/create",
-  adminController.verifyRestaurant,
+  adminController.verifyAdmin,
   makeUploader("products").array("productImages"),
   productController.createNewProduct,
 );
 routerAdmin.post(
   "/product/:id",
-  adminController.verifyRestaurant,
+  adminController.verifyAdmin,
   productController.updateChosenProduct,
 );
 
 /** User */
 routerAdmin.get(
   "/user/all",
-  adminController.verifyRestaurant,
+  adminController.verifyAdmin,
   adminController.getUsers,
 );
 routerAdmin.post(
   "/user/edit",
-  adminController.verifyRestaurant,
+  adminController.verifyAdmin,
   adminController.updateChosenUser,
 );
 

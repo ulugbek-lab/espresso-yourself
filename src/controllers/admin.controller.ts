@@ -91,7 +91,7 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
     );
   }
 };
-//logout
+// logout
 adminController.logout = async (req: AdminRequest, res: Response) => {
   try {
     console.log("logout");
@@ -140,8 +140,8 @@ adminController.updateChosenUser = async (req: Request, res: Response) => {
 //   }
 // };
 
-//verifyRestaurant
-adminController.verifyRestaurant = (
+//verifyAdmin
+adminController.verifyAdmin = (
   req: AdminRequest,
   res: Response,
   next: NextFunction,
