@@ -102,8 +102,14 @@ memberController.updateMember = async (req: ExtendedRequest, res: Response) => {
   try {
     console.log("updateMember");
     const input: MemberUpdateInput = req.body;
-    if (req.file) input.memberImage = req.file.path; //.replace(/\\/, "/") for windows
-    const result = await memberService.updateMember(req.member, input); //argument
+    if (req.file) {
+      const uploadedImage = await uploader(
+        req.file,
+        "espresso-yourself/members,",
+      );
+      input.memberImage = (uploadedImage as any).secure_url;
+    }
+    const result = await memberService.updateMember(req.member, input);
     res.status(HttpCode.OK).json(result);
   } catch (err) {
     console.log("ERROR, updateMember:", err);

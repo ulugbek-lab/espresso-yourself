@@ -10,6 +10,7 @@ import Errors from "../libs/Errors";
 import { MemberStatus, MemberType } from "../libs/enums/member.enum";
 import * as bcrypt from "bcryptjs";
 import { shapeIntoMongooseObjectId } from "../libs/config";
+import { T } from "../libs/types/common";
 
 class MemberService {
   private readonly memberModel;
@@ -171,12 +172,16 @@ class MemberService {
   }
 
   // getUser----
-  public async getUsers(): Promise<Member[]> {
-    const result = await this.memberModel
-      .find({
-        memberType: MemberType.USER,
-      })
-      .exec();
+  public async getUsers(search?: string): Promise<Member[]> {
+    const match: T = {
+      memberType: MemberType.USER,
+    };
+    if (search) {
+      match.memberNick = {
+        $regex: new RegExp(search, "i"),
+      };
+    }
+    const result = await this.memberModel.find(match).exec();
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
     return result;
   }
@@ -193,6 +198,4 @@ class MemberService {
 }
 
 export default MemberService;
-
-//!!!  Use Promise when it is ASYNC Function
 //!!! Files can not be uploaded to rest api

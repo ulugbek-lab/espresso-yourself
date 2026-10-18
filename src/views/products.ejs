@@ -1,235 +1,63 @@
 <%- include('includes/header') %>
-
 <link rel="stylesheet" type="text/css" href="/css/products.css" />
 
 <body>
   <div class="products-container">
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link active" href="/admin/">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/product/all">Menu</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/user/all">Users</a>
-        </li>
-        <li
-          class="nav-item"
-          style="cursor: pointer"
-          onclick="return confirm('Do you want to logout?')"
-        >
-          <a class="nav-link" href="/admin/logout">Logout</a>
-        </li>
+    <header class="navigation-menu">
+      <a class="admin-brand" href="/admin">ESPRESSO<span>•</span>YOURSELF <small>ADMIN PANEL</small></a>
+      <ul class="nav justify-content-center" aria-label="Admin navigation">
+        <li class="nav-item" style="cursor: pointer"><a class="nav-link" href="/admin/">Dashboard</a></li>
+        <li class="nav-item" style="cursor: pointer"><a class="nav-link active" href="/admin/product/all">Products</a></li>
+        <li class="nav-item" style="cursor: pointer"><a class="nav-link" href="/admin/user/all">Users</a></li>
+        <!-- <li class="nav-item" style="cursor: pointer"><a class="nav-link add-nav" href="/admin/product/all">Add Product</a></li> -->
+        <li class="nav-item" style="cursor: pointer" onclick="return confirm('Do you want to logout?')"><a class="nav-link logout-nav" href="/admin/logout">Logout</a></li>
       </ul>
-    </div>
+    </header>
 
-    <div class="restaurant-menu-frame">
+    <main class="restaurant-menu-frame">
       <div class="board">
-        <div class="dishes-table">
-          <span class="new-dish-txt" style="margin-bottom: 30px">
-            RESTAURANT MENU
-          </span>
-          <table class="table table-bordered table-hover">
-            <thead class="thead-light">
-              <tr class="thead-light">
-                <th scope="col">T/r</th>
-                <th scope="col">Product Name</th>
-                <th scope="col">Product Type</th>
-                <th scope="col">Product Volume</th>
-                <th scope="col">Product Price</th>
-                <th scope="col">Product Left Count</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-        
-              <% products.map(function (value, key) { %>
-                  <tbody style="background: white">
-              <td><%= key + 1 %></td>
-              <td><%= value.productName %></td>
-              <td><%= value.productCollection %></td>
-              <td><%= value.productCollection === 'DRINK' ? value.productVolume : value.productSize %></td>
-              <td><%= value.productPrice %></td>
-              <td><%= value.productLeftCount %></td>
-              
-              <td>
-                <select class="spec-select new-product-status" id="<%= value._id %>">
-                  <option value="PAUSE" <%= value.productStatus === 'PAUSE' ? 'selected': '' %>>PAUSE</option>
-                  <option value="PROCESS" <%= value.productStatus === 'PROCESS' ? 'selected': '' %>>PROCESS</option>
-                  <option value="DELETE" <%= value.productStatus === 'DELETE' ? 'selected': '' %>>DELETE</option>
-                </select>
-              </td>
+        <section class="dishes-table">
+          <div class="page-heading">
+            <div><p class="eyebrow">MENU MANAGEMENT</p><h1>Products</h1><p>Keep the Espresso Yourself menu fresh, organized, and ready to serve.</p></div>
+            <button class="btn btn-primary add-product-button" id="process-btn">+ New Product</button>
+          </div>
+          <form action="/admin/product/all" method="GET" class="admin-search">
+            <input type="text" name="search" placeholder="Search products..." value="<%= search || '' %>" />
+            <button type="submit" class="btn btn-primary">Search</button>
+            <% if (search) { %><a href="/admin/product/all" class="btn btn-secondary">Clear</a><% } %>
+          </form>
+          <div class="table-scroll">
+            <table class="table table-bordered table-hover">
+              <thead class="thead-light"><tr class="thead-light"><th scope="col">Item</th><th scope="col">Product</th><th scope="col">Type</th><th scope="col">Size / Volume</th><th scope="col">Price</th><th scope="col">In stock</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+              <tbody>
+                <% products.map(function (value, key) { %>
+                  <tr>
+                    <td><span class="row-number"><%= key + 1 %></span></td>
+                    <td class="product-cell"><% if (value.productImages && value.productImages[0]) { %><img class="product-thumb" src="<%= value.productImages[0] %>" alt="<%= value.productName %>" /><% } else { %><span class="product-thumb product-fallback">☕</span><% } %><strong><%= value.productName %></strong></td>
+                    <td><span class="collection-label"><%= value.productCollection %></span></td>
+                    <td><%= value.productCollection === 'DRINK' ? value.productVolume : value.productSize %></td>
+                    <td class="price-cell"><%= value.productPrice %></td><td><%= value.productLeftCount %></td>
+                    <td><select class="spec-select new-product-status" id="<%= value._id %>"><option value="PAUSE" <%= value.productStatus === 'PAUSE' ? 'selected': '' %>>PAUSE</option><option value="PROCESS" <%= value.productStatus === 'PROCESS' ? 'selected': '' %>>PROCESS</option><option value="DELETE" <%= value.productStatus === 'DELETE' ? 'selected': '' %>>DELETE</option></select></td>
+                    <td><a href="/admin/product/<%= value._id %>/edit" class="btn btn-primary edit-button">Edit</a></td>
+                  </tr>
+                <% }) %>
               </tbody>
-              <% }) %>
-          
-            
-          </table>
-          <div
-            class="long-input"
-            style="align-items: flex-end; margin-bottom: 25px"
-          >
-            <button class="btn btn-primary" id="process-btn">
-              New Product
-            </button>
+            </table>
           </div>
-        </div>
-        <form
-        onsubmit="return validateForm()"
-          action="/admin/product/create"
-          method="POST"
-          class="dish-container"
-          enctype="multipart/form-data"
-        >
-          <div class="long-input" style="display: flex; align-items: center">
-            <span class="new-dish-txt">NEW PRODUCT DETAIL</span>
-          </div>
-          <div class="login-input-frame">
-            <div class="long-input">
-              <label>Product Name</label>
-              <input
-                type="text"
-                placeholder="Name"
-                name="productName"
-                class="product-name"
-              />
-            </div>
-            <input
-              name="productStatus"
-              value="PAUSE"
-              class="product-status"
-              hidden
-            />
-          </div>
-          <div class="half-input-frame">
-            <div class="half-input">
-              <label>Product Price</label>
-              <input
-                type="number"
-                placeholder="Price"
-                name="productPrice"
-                class="product-price"
-              />
-            </div>
-            <div class="half-input">
-              <label>Product Left Counts</label>
-              <input
-                type="number"
-                placeholder="Counts"
-                name="productLeftCount"
-                class="product-left-count"
-              />
-            </div>
-          </div>
-          <div class="half-input-frame">
-            <div class="half-input">
-              <label>Product Type</label>
-              <select class="product-collection" name="productCollection">
-                <option value="DISH" selected>Dish</option>
-                <option value="SALAD">Salad</option>
-                <option value="DESSERT">Dessert</option>
-                <option value="DRINK">Drink</option>
-                <option value="OTHER">Other</option>
-              </select>
-            </div>
+        </section>
 
-            <div class="half-input" id="product-collection">
-              <label>Dish Volume</label>
-              <select class="product-size" name="productSize">
-                <option value="SMALL">Small</option>
-                <option value="NORMAL" selected>Normal</option>
-                <option value="LARGE">Large</option>
-                <option value="SET">Set</option>
-              </select>
-            </div>
-
-            <div class="half-input" id="product-volume" style="display: none">
-              <label>Drink Volume</label>
-              <select class="product-volume" name="productVolume">
-                <option value="0.5">0,5 liters</option>
-                <option value="1" selected>1 liters</option>
-                <option value="1.2">1,2 liters</option>
-                <option value="1.5">1,5 liters</option>
-                <option value="2">2 liters</option>
-              </select>
-            </div>
-          </div>
-          <div class="long-input">
-            <label>Product Description</label>
-            <textarea name="productDesc" class="product-desc"></textarea>
-          </div>
-
-          <div class="img-frame">
-            <label>Product Images</label>
-            <div class="media-frame">
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" class="1" id="image-section-1" />
-                <input
-                  type="file"
-                  id="file"
-                  name="productImages"
-                  class="image-one"
-                  required
-                  onchange="previewFileHandler(this, 1)"
-                  
-                />
-              </div>
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" class="2" id="image-section-2" />
-                <input
-                  type="file"
-                  id="file"
-                  name="productImages"
-                  class="image-two"
-                  onchange="previewFileHandler(this, 2)"
-                />
-              </div>
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" class="3" id="image-section-3" />
-                <input
-                  type="file"
-                  id="file"
-                  name="productImages"
-                  class="image-three"
-                  onchange="previewFileHandler(this, 3)"
-                />
-              </div>
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" class="4" id="image-section-4" />
-                <input
-                  type="file"
-                  id="file"
-                  name="productImages"
-                  class="image-four"
-                  onchange="previewFileHandler(this, 4)"
-                />
-              </div>
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" class="5" id="image-section-5" />
-                <input
-                  type="file"
-                  id="file"
-                  name="productImages"
-                  class="image-five"
-                  onchange="previewFileHandler(this, 5)"
-                />
-              </div>
-              <input name="restaurantIid" class="restaurant-id" hidden />
-            </div>
-          </div>
-
-          <div class="operation-buttons">
-            <button class="btn btn-danger" id="cancel-btn">Cancel</button>
-            <button type="submit" class="btn btn-primary" id="create-btn">
-              Create
-            </button>
-          </div>
+        <form onsubmit="return validateForm()" action="/admin/product/create" method="POST" class="dish-container" enctype="multipart/form-data">
+          <div class="form-title"><div><p class="eyebrow">CATALOG</p><span class="new-dish-txt">New product details</span></div></div>
+          <div class="login-input-frame"><div class="long-input"><label>Product Name</label><input type="text" placeholder="Name" name="productName" class="product-name" /></div><input name="productStatus" value="PAUSE" class="product-status" hidden /></div>
+          <div class="half-input-frame"><div class="half-input"><label>Product Price</label><input type="number" placeholder="Price" name="productPrice" class="product-price" /></div><div class="half-input"><label>In Stock</label><input type="number" placeholder="Counts" name="productLeftCount" class="product-left-count" /></div></div>
+          <div class="half-input-frame"><div class="half-input"><label>Product Type</label><select class="product-collection" name="productCollection"><option value="DISH" selected>COFFEE</option><option value="SALAD">DECAF_COFFEE</option><option value="DESSERT">COLD_BREW</option><option value="DRINK">SMOOTHIE</option><option value="OTHER">JUICE</option><option value="OTHER">ADE</option><option value="OTHER">TEA_TEA_BEVERAGE</option><option value="OTHER">FRAPPE</option><option value="OTHER">MILKSHAKE</option><option value="OTHER">DESSERT</option></select></div><div class="half-input" id="product-collection"><label>Product Volume</label><select class="product-size" name="productSize"><option value="SMALL">Small</option><option value="NORMAL" selected>Normal</option><option value="LARGE">Large</option><option value="SET">Set</option></select></div><div class="half-input" id="product-volume"><label>Drink Volume</label><select class="product-volume" name="productVolume"><option value="0.5">0,5 liters</option><option value="1" selected>1 liters</option><option value="1.2">1,2 liters</option><option value="1.5">1,5 liters</option><option value="2">2 liters</option></select></div></div>
+          <div class="long-input"><label>Product Description</label><textarea name="productDesc" class="product-desc"></textarea></div>
+          <div class="img-frame"><label>Product Images</label><div class="media-frame"><div class="upload-img-box"><img src="/img/upload.svg" class="1" id="image-section-1" /><input type="file" id="file" name="productImages" class="image-one" required onchange="previewFileHandler(this, 1)" /></div><div class="upload-img-box"><img src="/img/upload.svg" class="2" id="image-section-2" /><input type="file" id="file" name="productImages" class="image-two" onchange="previewFileHandler(this, 2)" /></div><div class="upload-img-box"><img src="/img/upload.svg" class="3" id="image-section-3" /><input type="file" id="file" name="productImages" class="image-three" onchange="previewFileHandler(this, 3)" /></div><div class="upload-img-box"><img src="/img/upload.svg" class="4" id="image-section-4" /><input type="file" id="file" name="productImages" class="image-four" onchange="previewFileHandler(this, 4)" /></div><div class="upload-img-box"><img src="/img/upload.svg" class="5" id="image-section-5" /><input type="file" id="file" name="productImages" class="image-five" onchange="previewFileHandler(this, 5)" /></div><input name="restaurantIid" class="restaurant-id" hidden /></div></div>
+          <div class="operation-buttons"><button class="btn btn-danger" id="cancel-btn">Cancel</button><button type="submit" class="btn btn-primary" id="create-btn">Create Product</button></div>
         </form>
       </div>
-    </div>
+    </main>
   </div>
-
   <script type="text/javascript" src="/js/products.js"></script>
 </body>
-
 <%- include('includes/footer') %>

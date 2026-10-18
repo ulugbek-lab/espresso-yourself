@@ -17,12 +17,11 @@ const productSchema = new Schema(
     },
     productCollection: {
       type: String,
-      default: ProductCollection,
+      enum: ProductCollection,
       required: true,
     },
     productName: {
       type: String,
-      default: ProductCollection,
       required: true,
     },
     productPrice: {

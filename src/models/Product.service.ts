@@ -8,6 +8,7 @@ import {
   ProductInquiry,
   ProductUpdateInput,
 } from "../libs/types/product";
+import redis from "../libs/utils/redis.cache";
 import ProductModel from "../schema/Product.model";
 import { ObjectId } from "mongoose";
 import ViewService from "./View.service";
@@ -25,12 +26,24 @@ class ProductService {
 
   /**SPA */
   public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
+    //Check cache first
+    const cacheKey = `products:${JSON.stringify(inquiry)}`;
+    const cachedProducts = await redis.get<Product[]>(cacheKey);
+    if (cachedProducts) {
+      console.log("🔥CACHE HIT");
+      return cachedProducts;
+    }
+    console.log("❌CACHE MISS");
+
+    //SORT COLLECTIOM
     const match: T = { productStatus: ProductStatus.PROCESS };
     if (inquiry.productCollection)
       match.productCollection = inquiry.productCollection;
+    //SORT SEARCH
     if (inquiry.search) {
       match.productName = { $regex: new RegExp(inquiry.search, "i") }; //case-insensitive
     }
+    //SORT ORDER
     const sort: T =
       inquiry.order === "productPrice"
         ? { [inquiry.order]: 1 } // we need key. so []is used, its actually {productPrice}
@@ -43,6 +56,12 @@ class ProductService {
       { $skip: (inquiry.page * 1 - 1) * inquiry.limit },
       { $limit: inquiry.limit * 1 },
     ]);
+    // Save result in redis
+    await redis.set(cacheKey, result, {
+      ex: 60 * 5,
+    });
+    console.log("💾 PRODUCTS SAVED TO CACHE");
+
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
     return result;
   }
@@ -93,8 +112,23 @@ class ProductService {
   //SSR
   //getAllProducts-----
 
-  public async getAllProducts(): Promise<Product[]> {
-    const result = await this.productModel.find().exec();
+  public async getAllProducts(search?: string): Promise<Product[]> {
+    const match: T = {};
+    if (search) {
+      match.$or = [
+        {
+          productName: {
+            $regex: new RegExp(search, "i"),
+          },
+        },
+        {
+          productCollection: {
+            $regex: new RegExp(search, "i"),
+          },
+        },
+      ];
+    }
+    const result = await this.productModel.find(match).exec();
     return result;
   }
   //createNewProducts-----
@@ -120,6 +154,18 @@ class ProductService {
       .findOneAndUpdate({ _id: id }, input, { new: true })
       .exec();
     if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+
+    return result;
+  }
+  
+  public async getProductById(id: string): Promise<Product> {
+    const productId = shapeIntoMongooseObjectId(id);
+
+    const result = await this.productModel.findById(productId).exec();
+
+    if (!result) {
+      throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    }
 
     return result;
   }

@@ -50,14 +50,14 @@ productController.getProduct = async (req: ExtendedRequest, res: Response) => {
   }
 };
 
+//BSSR
 //getAllProducts----
 productController.getAllProducts = async (req: AdminRequest, res: Response) => {
   try {
     console.log("getAllProducts");
-    const data = await productService.getAllProducts();
-    console.log("products", data);
-
-    res.render("products", { products: data });
+    const search = String(req.query.search || "");
+    const data = await productService.getAllProducts(search);
+    res.render("products", { products: data, search });
   } catch (err) {
     console.log("ERROR, getAllProducts:", err);
     if (err instanceof Errors) res.status(err.code).json(err);
@@ -109,16 +109,43 @@ productController.createNewProduct = async (
 //updateChosenProduct
 productController.updateChosenProduct = async (req: Request, res: Response) => {
   try {
-    console.log("updateChosenProducts");
+    console.log("updateChosenProduct");
+
     const id = req.params.id;
 
-    const result = await productService.updateChosenProduct(id, req.body);
+    // Remove this frontend-only property before updating MongoDB.
+    const { fromEditForm, ...input } = req.body;
 
-    res.status(HttpCode.OK).json({ data: result });
+    const result = await productService.updateChosenProduct(id, input);
+
+    // Full edit form submission
+    if (fromEditForm === "true") {
+      return res.redirect("/admin/product/all");
+    }
+
+    // Axios status update
+    return res.status(HttpCode.OK).json({
+      data: result,
+    });
   } catch (err) {
-    console.log("ERROR, updateChosenProducts:", err);
-    if (err instanceof Errors) res.status(err.code).json(err);
-    else res.status(Errors.standard.code).json(Errors.standard);
+    console.log("ERROR, updateChosenProduct:", err);
+
+    if (err instanceof Errors) {
+      return res.status(err.code).json(err);
+    }
+
+    return res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
+productController.getEditProduct = async (req: Request, res: Response) => {
+  try {
+    const product = await productService.getProductById(req.params.id as any);
+    res.render("edit-product", {
+      product,
+    });
+  } catch (err) {
+    console.log("ERROR, getEditProduct:", err);
+    res.redirect("/admin/product/all");
   }
 };
 

@@ -1,0 +1,221 @@
+<%- include('includes/header') %>
+
+<link rel="stylesheet" type="text/css" href="/css/products.css" />
+
+<body>
+  <div class="products-container">
+
+    <div class="navigation-menu">
+      <ul class="nav justify-content-center">
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/">Dashboard</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link active" href="/admin/product/all">
+            Products
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/user/all">Users</a>
+        </li>
+
+        <li
+          class="nav-item"
+          onclick="return confirm('Do you want to logout?')"
+        >
+          <a class="nav-link" href="/admin/logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="restaurant-menu-frame">
+      <div class="board">
+
+        <form
+          action="/admin/product/<%= product._id %>"
+          method="POST"
+          class="dish-container"
+          style="display: block"
+        >
+        <input
+            type="hidden"
+             name="fromEditForm"
+             value="true"
+/>
+          <div class="long-input">
+            <span class="new-dish-txt">EDIT PRODUCT</span>
+          </div>
+
+          <div class="login-input-frame">
+            <div class="long-input">
+              <label>Product Name</label>
+
+              <input
+                type="text"
+                name="productName"
+                class="product-name"
+                value="<%= product.productName %>"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="half-input-frame">
+            <div class="half-input">
+              <label>Product Price</label>
+
+              <input
+                type="number"
+                name="productPrice"
+                class="product-price"
+                value="<%= product.productPrice %>"
+                min="0"
+                required
+              />
+            </div>
+
+            <div class="half-input">
+              <label>In Stock</label>
+
+              <input
+                type="number"
+                name="productLeftCount"
+                class="product-left-count"
+                value="<%= product.productLeftCount %>"
+                min="0"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="half-input-frame">
+            <div class="half-input">
+              <label>Product Type</label>
+
+              <select
+                class="product-collection"
+                name="productCollection"
+              >
+                <% [
+                  "COFFEE",
+                  "DECAF_COFFEE",
+                  "COLD_BREW",
+                  "BEVERAGE",
+                  "SMOOTHIE",
+                  "JUICE",
+                  "ADE",
+                  "TEA_TEA_BEVERAGE",
+                  "FRAPPE",
+                  "MILKSHAKE",
+                  "DESSERT"
+                ].forEach(function(collection) { %>
+
+                  <option
+                    value="<%= collection %>"
+                    <%= product.productCollection === collection
+                      ? "selected"
+                      : "" %>
+                  >
+                    <%= collection %>
+                  </option>
+
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="half-input">
+              <label>Product Size</label>
+
+              <select class="product-size" name="productSize">
+                <% ["SMALL", "NORMAL", "LARGE", "SET"].forEach(
+                  function(size) {
+                %>
+
+                  <option
+                    value="<%= size %>"
+                    <%= product.productSize === size
+                      ? "selected"
+                      : "" %>
+                  >
+                    <%= size %>
+                  </option>
+
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="half-input-frame">
+            <div class="half-input">
+              <label>Product Volume</label>
+
+              <select class="product-volume" name="productVolume">
+                <% [0.5, 1, 1.2, 1.5, 2].forEach(function(volume) { %>
+
+                  <option
+                    value="<%= volume %>"
+                    <%= Number(product.productVolume) === volume
+                      ? "selected"
+                      : "" %>
+                  >
+                    <%= volume %> liters
+                  </option>
+
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="half-input">
+              <label>Product Status</label>
+
+              <select name="productStatus">
+                <% ["PAUSE", "PROCESS", "DELETE"].forEach(
+                  function(status) {
+                %>
+
+                  <option
+                    value="<%= status %>"
+                    <%= product.productStatus === status
+                      ? "selected"
+                      : "" %>
+                  >
+                    <%= status %>
+                  </option>
+
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="long-input">
+            <label>Product Description</label>
+
+            <textarea
+              name="productDesc"
+              class="product-desc"
+              required
+            ><%= product.productDesc || "" %></textarea>
+          </div>
+
+          <div class="operation-buttons">
+            <a
+              href="/admin/product/all"
+              class="btn btn-danger"
+            >
+              Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+              Update Product
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</body>
+
+<%- include('includes/footer') %>

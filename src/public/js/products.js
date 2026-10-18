@@ -22,22 +22,25 @@ $(function () {
     $("#process-btn").css("display", "flex");
   });
 
-  $(".new-product-status").on("change", async function (e) {
-    const id = e.target.id,
-      productStatus = $(`#${id}.new-product-status`).val();
+  $(".new-product-status").on("change", async function () {
+    const select = $(this);
+    const id = this.id;
+    const productStatus = select.val();
 
     try {
       const response = await axios.post(`/admin/product/${id}`, {
-        productStatus: productStatus,
+        productStatus,
       });
-      console.log("response", response);
-      const result = response.data;
-      if (result.data) {
-        $(".new-product-status").blur();
-      } else alert("product update failed");
+
+      if (response.data.data) {
+        select.blur();
+        alert("Product status updated");
+      } else {
+        alert("Product update failed");
+      }
     } catch (err) {
-      console.log(err);
-      alert("update is failed");
+      console.error("Product update error:", err);
+      alert("Product status update failed");
     }
   });
 });

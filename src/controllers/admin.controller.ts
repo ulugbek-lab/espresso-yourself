@@ -54,7 +54,6 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
     newMember.memberType = MemberType.ADMIN;
     const result = await memberService.processSignup(newMember);
     //TODO SESSIONS
-
     req.session.member = result;
     req.session.save(function () {
       res.redirect("/admin/product/all");
@@ -73,8 +72,8 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
   try {
     console.log("process login");
     console.log(req.body);
-    //TODO SESSIONS
 
+    //TODO SESSIONS
     const input: LoginInput = req.body;
     const result = await memberService.processLogin(input);
 
@@ -107,8 +106,9 @@ adminController.logout = async (req: AdminRequest, res: Response) => {
 adminController.getUsers = async (req: Request, res: Response) => {
   try {
     console.log("getUsers");
-    const result = await memberService.getUsers();
-    res.render("users", { users: result });
+    const search = String(req.query.search || "");
+    const result = await memberService.getUsers(search);
+    res.render("users", { users: result, search });
   } catch (err) {
     console.log("ERROR, getUsers:", err);
     res.redirect("/admin/login");
