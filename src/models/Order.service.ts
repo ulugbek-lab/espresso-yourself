@@ -9,6 +9,9 @@ import {
   OrderUpdateInput,
 } from "../libs/types/order";
 import OrderModel from "../schema/Order.model";
+import ProductModel from "../schema/Product.model";
+import { ProductStatus } from "../libs/enums/product.enums";
+import { Types } from "mongoose";
 import OrderItemModel from "../schema/OrderItem.model";
 import { ObjectId } from "mongoose";
 import MemberService from "./Member.service";
@@ -29,7 +32,21 @@ class OrderService {
     input: OrderitemInput[],
   ): Promise<Order> {
     const memberId = shapeIntoMongooseObjectId(member._id);
-    const amount = input.reduce((accumulator: number, item: OrderitemInput) => {
+    if (!Array.isArray(input) || input.length === 0 || input.length > 100) {
+      throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+    }
+    const verifiedItems: OrderitemInput[] = [];
+    for (const item of input) {
+      if (!item || !Types.ObjectId.isValid(String(item.productId)) || !Number.isSafeInteger(item.itemQuantity) || item.itemQuantity < 1 || item.itemQuantity > 1000) {
+        throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+      }
+      const product = await ProductModel.findOne({ _id: item.productId, productStatus: ProductStatus.PROCESS }).exec();
+      if (!product || !Number.isFinite(product.productPrice) || product.productPrice < 0) {
+        throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+      }
+      verifiedItems.push({ productId: item.productId, itemQuantity: item.itemQuantity, itemPrice: product.productPrice });
+    }
+    const amount = verifiedItems.reduce((accumulator: number, item: OrderitemInput) => {
       return accumulator + item.itemPrice * item.itemQuantity;
     }, 0);
     const delivery = amount < 100 ? 5 : 0;
@@ -45,7 +62,7 @@ class OrderService {
       console.log("orderId", newOrder._id);
 
       //TODO create orderitems
-      await this.recordOrderItems(orderId, input);
+      await this.recordOrderItems(orderId, verifiedItems);
       return newOrder;
     } catch (err) {
       console.log("Error, model: createOrder", err);
@@ -57,17 +74,12 @@ class OrderService {
     orderId: ObjectId,
     input: OrderitemInput[],
   ): Promise<void> {
-    const promisedList = input.map(async (item: OrderitemInput) => {
-      //creates many async inserts
-      item.orderId = orderId;
-      item.productId = shapeIntoMongooseObjectId(item.productId);
-      await this.orderItemModel.create(item);
-      return "OKAYY";
-    });
-
-    console.log(promisedList);
-    const orderItemsState = await Promise.all(promisedList); //array of promises / wait untill all promises finish
-    console.log(orderItemsState);
+    await Promise.all(input.map((item) => this.orderItemModel.create({
+      orderId,
+      productId: shapeIntoMongooseObjectId(item.productId),
+      itemPrice: item.itemPrice,
+      itemQuantity: item.itemQuantity,
+    })));
   }
 
   public async getMyOrders(
