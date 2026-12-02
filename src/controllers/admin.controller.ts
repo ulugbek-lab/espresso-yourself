@@ -1,4 +1,4 @@
-import { NextFunction, Request, response, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { T } from "../libs/types/common";
 import MemberService from "../models/Member.service";
 import { AdminRequest, LoginInput, MemberInput } from "../libs/types/member";
@@ -53,7 +53,7 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
     newMember.memberImage = file?.path;
     newMember.memberType = MemberType.ADMIN;
     const result = await memberService.processSignup(newMember);
-    //TODO SESSIONS
+
     req.session.member = result;
     req.session.save(function () {
       res.redirect("/admin/product/all");
@@ -71,9 +71,7 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
 adminController.processLogin = async (req: AdminRequest, res: Response) => {
   try {
     console.log("process login");
-    console.log(req.body);
 
-    //TODO SESSIONS
     const input: LoginInput = req.body;
     const result = await memberService.processLogin(input);
 
@@ -126,19 +124,6 @@ adminController.updateChosenUser = async (req: Request, res: Response) => {
     else res.status(Errors.standard.code).json(Errors.standard);
   }
 };
-
-//checkAuth
-// adminController.checkAuth = async (req: AdminRequest, res: Response) => {
-//   try {
-//     console.log("checkAuth login");
-//     if (req.session?.member)
-//       res.send(`<script> alert("${req.session.member.memberNick}")</script> `);
-//     else res.send(`<script> alert("${Message.NOT_AUTHENTICATED}")</script>`);
-//   } catch (err) {
-//     console.log("ERROR, checkAuth:", err);
-//     res.send(err);
-//   }
-// };
 
 //verifyAdmin
 adminController.verifyAdmin = (
