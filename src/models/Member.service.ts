@@ -62,7 +62,7 @@ class MemberService {
     else if (member.memberStatus === MemberStatus.BLOCK) {
       throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
     }
-    console.log(member);
+
 
     const isMatch = await bcrypt.compare(
       input.memberPassword,
@@ -198,4 +198,3 @@ class MemberService {
 }
 
 export default MemberService;
-//!!! Files can not be uploaded to rest api
