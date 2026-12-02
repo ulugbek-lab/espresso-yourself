@@ -47,12 +47,7 @@ routerAdmin.get(
   productController.getEditProduct,
 );
 
-routerAdmin.post(
-  "/product/create",
-  adminController.verifyAdmin,
-  makeUploader("products").array("productImages"),
-  productController.createNewProduct,
-);
+
 
 /** User */
 routerAdmin.get(
