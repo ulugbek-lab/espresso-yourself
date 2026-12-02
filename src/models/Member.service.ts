@@ -37,7 +37,12 @@ class MemberService {
     const salt = await bcrypt.genSalt();
     input.memberPassword = await bcrypt.hash(input.memberPassword, salt);
     try {
-      const result = await this.memberModel.create(input);
+      const result = await this.memberModel.create({
+        memberNick: input.memberNick,
+        memberPhone: input.memberPhone,
+        memberPassword: input.memberPassword,
+        memberType: MemberType.USER,
+      });
       result.memberPassword = "";
       return result.toJSON();
     } catch (err) {
@@ -88,9 +93,14 @@ class MemberService {
     member: Member,
     input: MemberUpdateInput,
   ): Promise<Member> {
-    const memberId = shapeIntoMongooseObjectId(member._id); //parametr
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    const allowed = ["memberNick", "memberPhone", "memberAddress", "memberDesc", "memberImage"] as const;
+    const update: T = {};
+    for (const key of allowed) {
+      if (typeof input[key] === "string") update[key] = input[key];
+    }
     const result = await this.memberModel
-      .findOneAndUpdate({ _id: memberId }, input, { new: true }) //argument
+      .findOneAndUpdate({ _id: memberId }, { $set: update }, { new: true, runValidators: true })
       .exec();
     if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
     return result;
@@ -154,7 +164,7 @@ class MemberService {
   public async processLogin(input: LoginInput): Promise<Member> {
     const member = await this.memberModel
       .findOne(
-        { memberNick: input.memberNick }, //filter
+        { memberNick: input.memberNick, memberType: MemberType.ADMIN, memberStatus: MemberStatus.ACTIVE },
         { memberNick: 1, memberPassword: 1 }, //projection
       )
       .exec();
